@@ -1,1 +1,5 @@
-{% extends 'base.html' %}{% block content %}<h1 class="h3">Operator payroll</h1>{%for u,h in data%}<div class="card card-body mb-2">{{u.name}} · {{h}} hours × ₹{{u.hourly_wage}} = ₹{{h*u.hourly_wage}}<form method="post" action="{{url_for('main.payroll_pay',user_id=u.id)}}"><button class="btn btn-sm btn-success">Record payout</button></form></div>{%endfor%}{%endblock%}
+{% extends 'base.html' %}{% block content %}<h1 class="h3">Operator payroll</h1>{%for u,h in data%}<div
+    class="card card-body mb-2"><strong>{{u.name}}</strong> · {{'%.2f'|format(h)}} hours × ₹{{'%.2f'|format(u.hourly_wage)}} = ₹{{'%.2f'|format(h*u.hourly_wage)}}<div class="d-flex flex-wrap gap-2 mt-2"><form class="d-flex gap-1" method="post" action="{{url_for('main.update_operator_wage',user_id=u.id)}}"><input class="form-control form-control-sm" name="hourly_wage" type="number" min="0" step=".01" value="{{'%.2f'|format(u.hourly_wage)}}"><button class="btn btn-sm btn-outline-success">Update wage</button></form><form method="post"
+        action="{{url_for('main.payroll_pay',user_id=u.id)}}"><button class="btn btn-sm btn-success">Record
+            payout</button></form></div>
+</div>{%endfor%}{%endblock%}

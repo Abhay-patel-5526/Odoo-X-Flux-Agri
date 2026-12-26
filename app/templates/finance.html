@@ -1,1 +1,10 @@
-{% extends 'base.html' %}{% block content %}<h1 class="h3">Finance tracker</h1><form method="post" class="card card-body mb-3"><select name="record_type"><option value="emi">EMI</option><option value="subsidy">40% Harvester Subsidy</option></select><input name="category" placeholder="Category"><input name="amount" placeholder="Amount" required><input name="description" placeholder="Description"><label><input type="checkbox" name="is_settled"> received/paid</label><button class="btn btn-success">Add</button></form>{%for r in records%}<div>{{r.record_type}} · ₹{{r.amount}} · {{'settled' if r.is_settled else 'pending'}} <form class="d-inline" method="post" action="{{url_for('main.finance_toggle',record_id=r.id)}}"><button>Toggle</button></form></div>{%endfor%}{%endblock%}
+{% extends 'base.html' %}{% block content %}<h1 class="h3">Finance tracker</h1>
+<form method="post" class="card card-body mb-3"><select name="record_type">
+        <option value="emi">EMI</option>
+        <option value="subsidy">40% Harvester Subsidy</option>
+    </select><input name="category" placeholder="Category"><input name="amount" placeholder="Amount" required><input
+        name="description" placeholder="Description"><label><input type="checkbox" name="is_settled">
+        received/paid</label><button class="btn btn-success">Add</button></form>{%for r in records%}<div>
+    {{r.record_type}} · ₹{{r.amount}} · {{'settled' if r.is_settled else 'pending'}} <form class="d-inline"
+        method="post" action="{{url_for('main.finance_toggle',record_id=r.id)}}"><button>Toggle</button></form>
+</div>{%endfor%}{%endblock%}

@@ -1,1 +1,8 @@
-{% extends 'base.html' %}{% block content %}<h1 class="h3 mb-3">Assigned jobs</h1>{% for booking in jobs %}<div class="card card-body mb-2"><div class="d-flex justify-content-between"><div><strong>#{{ booking.id }} · {{ booking.machine.name }}</strong><br>{{ booking.farmer.name }} · {{ booking.field.name }} · {{ booking.status }}</div><a class="btn btn-success" href="{{ url_for('main.job_log', booking_id=booking.id) }}">Open job log</a></div></div>{% else %}<p class="text-muted">No assigned jobs.</p>{% endfor %}{% endblock %}
+{% extends 'base.html' %}{% block content %}<h1 class="h3 mb-3">Assigned jobs</h1>{% for booking in jobs %}<div
+    class="card card-body mb-2">
+    <div class="d-flex justify-content-between">
+        <div><strong>#{{ booking.id }} · {{ booking.machine.name }}</strong><br>{{ booking.farmer.name }} · {{
+            booking.field.name }} · {{ booking.status }}</div><a class="btn btn-success"
+            href="{{ url_for('main.job_log', booking_id=booking.id) }}">Open job log</a>
+    </div>
+</div>{% else %}<p class="text-muted">No assigned jobs.</p>{% endfor %}{% endblock %}

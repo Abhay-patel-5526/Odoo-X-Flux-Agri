@@ -1,1 +1,31 @@
-{% extends 'base.html' %}{% block title %}New Booking · Dharti{% endblock %}{% block content %}<h1 class="h3 mb-4">Create booking</h1><form method="post" class="card card-body"><div class="row g-3">{% if session.role == 'admin' %}<div class="col-md-6"><label class="form-label">Farmer</label><select name="farmer_id" class="form-select" required>{% for farmer in farmers %}<option value="{{ farmer.id }}">{{ farmer.name }} · {{ farmer.phone }}</option>{% endfor %}</select></div>{% else %}<div class="col-md-6"><label class="form-label">Farmer</label><input class="form-control" value="{{ farmers[0].name }}" disabled></div>{% endif %}<div class="col-md-6"><label class="form-label">Saved field</label><select name="field_id" class="form-select"><option value="">Quick-create a field below</option>{% for field in fields %}<option value="{{ field.id }}">{{ field.name }} · {{ field.area_acres }} acres</option>{% endfor %}</select></div><div class="col-md-3"><input class="form-control" name="quick_field_name" placeholder="Quick field name"></div><div class="col-md-3"><input class="form-control" name="quick_village" placeholder="Quick village"></div><div class="col-md-3"><input class="form-control" name="quick_area_acres" type="number" step=".01" placeholder="Quick acres"></div><div class="col-md-3"><input class="form-control" name="quick_crop" placeholder="Current crop"></div><div class="col-md-4"><label class="form-label">Service type</label><select name="service_type" class="form-select">{% for value, label in services.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div><div class="col-md-4"><label class="form-label">Source</label><select name="source" class="form-select">{% for source in ['call','missed_call','whatsapp_voice','web','group'] %}<option value="{{ source }}">{{ source.replace('_', ' ')|title }}</option>{% endfor %}</select></div><div class="col-md-4"><label class="form-label">Requested date</label><input type="date" name="requested_date" class="form-control" required></div><div class="col-md-6 form-check ms-2"><input name="is_group_booking" class="form-check-input" type="checkbox" id="group"><label class="form-check-label" for="group">Group booking</label></div><div class="col-md-5"><input name="agreed_rate" type="number" step=".01" class="form-control" placeholder="Optional agreed group rate"></div></div><button class="btn btn-success mt-4">Add to fair queue</button></form>{% endblock %}
+{% extends 'base.html' %}{% block title %}New Booking · Dharti{% endblock %}{% block content %}<h1 class="h3 mb-4">
+    Create booking</h1>
+<form method="post" class="card card-body">
+    <div class="row g-3">{% if session.role == 'admin' %}<div class="col-md-6"><label
+                class="form-label">Farmer</label><select name="farmer_id" class="form-select" required>{% for farmer in
+                farmers %}<option value="{{ farmer.id }}">{{ farmer.name }} · {{ farmer.phone }}</option>{% endfor
+                %}</select></div>{% else %}<div class="col-md-6"><label class="form-label">Farmer</label><input
+                class="form-control" value="{{ farmers[0].name }}" disabled></div>{% endif %}<div class="col-md-6">
+            <label class="form-label">Saved field</label><select name="field_id" class="form-select">
+                <option value="">Quick-create a field below</option>{% for field in fields %}<option
+                    value="{{ field.id }}">{{ field.name }} · {{ field.area_acres }} acres</option>{% endfor %}
+            </select></div>
+        <div class="col-md-3"><input class="form-control" name="quick_field_name" placeholder="Quick field name"></div>
+        <div class="col-md-3"><input class="form-control" name="quick_village" placeholder="Quick village"></div>
+        <div class="col-md-3"><input class="form-control" name="quick_area_acres" type="number" step=".01"
+                placeholder="Quick acres"></div>
+        <div class="col-md-3"><input class="form-control" name="quick_crop" placeholder="Current crop"></div>
+        <div class="col-md-4"><label class="form-label">Service type</label><select name="service_type"
+                class="form-select">{% for value, label in services.items() %}<option value="{{ value }}">{{ label }}
+                </option>{% endfor %}</select></div>
+        <div class="col-md-4"><label class="form-label">Source</label><select name="source" class="form-select">{% for
+                source in ['call','missed_call','whatsapp_voice','web','group'] %}<option value="{{ source }}">{{
+                    source.replace('_', ' ')|title }}</option>{% endfor %}</select></div>
+        <div class="col-md-4"><label class="form-label">Requested date</label><input type="date" name="requested_date"
+                class="form-control" required></div>
+        <div class="col-md-6 form-check ms-2"><input name="is_group_booking" class="form-check-input" type="checkbox"
+                id="group"><label class="form-check-label" for="group">Group booking</label></div>
+        <div class="col-md-5"><input name="agreed_rate" type="number" step=".01" class="form-control"
+                placeholder="Optional agreed group rate"></div>
+    </div><button class="btn btn-success mt-4">Add to fair queue</button>
+</form>{% endblock %}

@@ -1,1 +1,6 @@
-{% extends 'base.html' %}{% block content %}<section class="hero text-center rounded-4 p-5"><h1 class="display-6 fw-bold">Equipment that keeps farms moving.</h1><p class="lead">Book reliable farm machinery and tools with Dharti Agri Rentals.</p><a class="btn btn-success btn-lg me-2" href="{{ url_for('auth.login') }}">Login</a><a class="btn btn-outline-success btn-lg" href="{{ url_for('auth.register') }}">Register as farmer</a></section>{% endblock %}
+{% extends 'base.html' %}{% block content %}<section class="hero text-center rounded-4 p-5">
+    <h1 class="display-6 fw-bold">Equipment that keeps farms moving.</h1>
+    <p class="lead">Book reliable farm machinery and tools with Dharti Agri Rentals.</p><a
+        class="btn btn-success btn-lg me-2" href="{{ url_for('auth.login') }}">Login</a><a
+        class="btn btn-outline-success btn-lg" href="{{ url_for('auth.register') }}">Register as farmer</a>
+</section>{% endblock %}

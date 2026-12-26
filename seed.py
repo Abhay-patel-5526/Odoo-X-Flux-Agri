@@ -4,13 +4,15 @@ from app import create_app, db
 from app.models import FarmerField, Machine, SmallTool, SparePart, User
 
 
-def user(name, phone, role, password="farmer123"):
+def user(name, phone, role, password="farmer123", hourly_wage=None):
     record = User.query.filter_by(phone=phone).first()
     if not record:
         record = User(name=name, phone=phone, role=role)
         record.set_password(password)
         db.session.add(record)
         db.session.flush()
+    if role == "operator" and hourly_wage is not None and not record.hourly_wage:
+        record.hourly_wage = Decimal(hourly_wage)
     return record
 
 
@@ -18,8 +20,8 @@ def seed():
     app = create_app()
     with app.app_context():
         user("Dharti Admin", "9999900001", "admin", "admin123")
-        user("Ramesh Operator", "9999900002", "operator", "operator123")
-        user("Suresh Operator", "9999900003", "operator", "operator123")
+        user("Ramesh Operator", "9999900002", "operator", "operator123", "150.00")
+        user("Suresh Operator", "9999900003", "operator", "operator123", "150.00")
         user("Mahesh Mechanic", "9999900004", "mechanic", "mechanic123")
         for name, phone, field, village, acres, crop in [("Kishan Patel", "9999900011", "Green Farm", "Dharti", "4.50", "Wheat"), ("Meera Devi", "9999900012", "Sunrise Field", "Rampur", "3.00", "Mustard"), ("Arjun Singh", "9999900013", "Canal Plot", "Kheda", "6.25", "Cotton")]:
             farmer = user(name, phone, "farmer")

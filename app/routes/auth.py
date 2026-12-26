@@ -65,6 +65,3 @@ def logout():
     return redirect(url_for("auth.login"))
 
 
-@auth_bp.get("/auth/health")
-def health():
-    return {"status": "auth blueprint ready"}

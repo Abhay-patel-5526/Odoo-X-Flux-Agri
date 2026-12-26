@@ -93,6 +93,30 @@ def farmers():
     return render_template("farmers.html", farmers=User.query.filter_by(role="farmer").order_by(User.name).all())
 
 
+@main_bp.route("/my-fields", methods=["GET", "POST"])
+@role_required("farmer")
+def my_fields():
+    farmer = User.query.get_or_404(session["user_id"])
+    if request.method == "POST":
+        try:
+            acres = Decimal(request.form.get("area_acres", ""))
+            if acres <= 0:
+                raise ValueError
+        except Exception:
+            flash("Enter a valid field size in acres.", "danger")
+        else:
+            name = request.form.get("field_name", "").strip()
+            village = request.form.get("village", "").strip()
+            if not name or not village:
+                flash("Field name and village are required.", "danger")
+            else:
+                db.session.add(FarmerField(farmer=farmer, name=name, village=village, area_acres=acres, crop=request.form.get("current_crop", "").strip()))
+                db.session.commit()
+                flash("Your field was saved in acres.", "success")
+                return redirect(url_for("main.my_fields"))
+    return render_template("my_fields.html", fields=FarmerField.query.filter_by(farmer_id=farmer.id).order_by(FarmerField.name).all())
+
+
 @main_bp.get("/bookings")
 @role_required("admin", "farmer")
 def bookings():
@@ -385,6 +409,22 @@ def reaper_followup(booking_id):
 @role_required('admin')
 def payroll():
     operators=User.query.filter_by(role='operator').all(); data=[(u,sum((j.billable_hours or 0 for j in JobLog.query.filter_by(operator_id=u.id).all()),Decimal('0'))) for u in operators]; return render_template('payroll.html',data=data)
+
+@main_bp.post('/payroll/<int:user_id>/wage')
+@role_required('admin')
+def update_operator_wage(user_id):
+    operator = User.query.filter_by(id=user_id, role='operator').first_or_404()
+    try:
+        wage = Decimal(request.form.get('hourly_wage', ''))
+        if wage < 0:
+            raise ValueError
+    except Exception:
+        flash('Enter a valid non-negative hourly wage.', 'danger')
+    else:
+        operator.hourly_wage = wage
+        db.session.commit()
+        flash(f'{operator.name} hourly wage updated.', 'success')
+    return redirect(url_for('main.payroll'))
 
 @main_bp.post('/payroll/<int:user_id>/pay')
 @role_required('admin')

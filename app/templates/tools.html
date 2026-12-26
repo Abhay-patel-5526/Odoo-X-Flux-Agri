@@ -1,1 +1,19 @@
-{% extends 'base.html' %}{% block content %}<h1 class="h3">Small tools & deposits</h1><form method="post" action="{{url_for('main.checkout_tool')}}" class="card card-body mb-3"><div class="row g-2"><div class="col"><select name="tool_id" class="form-select">{% for t in tools %}<option value="{{t.id}}">{{t.name}}</option>{%endfor%}</select></div><div class="col"><select name="farmer_id" class="form-select">{%for f in farmers%}<option value="{{f.id}}">{{f.name}}</option>{%endfor%}</select></div><div class="col"><input name="due_date" type="date" class="form-control" required></div><div class="col"><input name="condition_out" class="form-control" placeholder="Condition out"></div><div class="col"><input name="deposit_amount" value="1000" class="form-control"></div><div class="col"><button class="btn btn-success">Checkout</button></div></div></form>{%for t in tools%}<div class="card card-body mb-2"><b>{{t.name}}</b> · {{t.status}}{%for c in t.checkouts if c.status=='checked_out'%}<br>Holder: {{c.borrower.name}} · due {{c.due_date}} {%if c.due_date<today%}<span class="text-danger">OVERDUE</span>{%endif%}<form method="post" action="{{url_for('main.return_tool',checkout_id=c.id)}}" class="mt-1"><input name="condition_in" placeholder="Condition in"><input name="damage_deduction" type="number" step=".01" placeholder="Damage deduction"><button class="btn btn-sm btn-success">Return</button></form>{%endfor%}</div>{%endfor%}{%endblock%}
+{% extends 'base.html' %}{% block content %}<h1 class="h3">Small tools & deposits</h1>
+<form method="post" action="{{url_for('main.checkout_tool')}}" class="card card-body mb-3">
+    <div class="row g-2">
+        <div class="col"><select name="tool_id" class="form-select">{% for t in tools %}<option value="{{t.id}}">
+                    {{t.name}}</option>{%endfor%}</select></div>
+        <div class="col"><select name="farmer_id" class="form-select">{%for f in farmers%}<option value="{{f.id}}">
+                    {{f.name}}</option>{%endfor%}</select></div>
+        <div class="col"><input name="due_date" type="date" class="form-control" required></div>
+        <div class="col"><input name="condition_out" class="form-control" placeholder="Condition out"></div>
+        <div class="col"><input name="deposit_amount" value="1000" class="form-control"></div>
+        <div class="col"><button class="btn btn-success">Checkout</button></div>
+    </div>
+</form>{%for t in tools%}<div class="card card-body mb-2"><b>{{t.name}}</b> · {{t.status}}{%for c in t.checkouts if
+    c.status=='checked_out'%}<br>Holder: {{c.borrower.name}} · due {{c.due_date}} {%if c.due_date<today%}<span
+        class="text-danger">OVERDUE</span>{%endif%}<form method="post"
+            action="{{url_for('main.return_tool',checkout_id=c.id)}}" class="mt-1"><input name="condition_in"
+                placeholder="Condition in"><input name="damage_deduction" type="number" step=".01"
+                placeholder="Damage deduction"><button class="btn btn-sm btn-success">Return</button></form>{%endfor%}
+</div>{%endfor%}{%endblock%}

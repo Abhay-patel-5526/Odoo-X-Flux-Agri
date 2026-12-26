@@ -1,1 +1,18 @@
-{% extends 'base.html' %}{% block content %}<h1 class="h3">Owner reports</h1><a class="btn btn-success mb-3" href="{{url_for('main.reports_export')}}">Export CSV</a><table class="table"><tr><th>Machine</th><th>Income</th><th>Running cost</th><th>Net</th><th>Jobs</th></tr>{%for m,i,c,j in rows%}<tr><td>{{m.name}}</td><td>₹{{i}}</td><td>₹{{c}}</td><td>₹{{i-c}}</td><td>{{j}}</td></tr>{%endfor%}</table><h2 class="h5">Pending khata by village</h2>{%for v,d in dues.items()%}<div>{{v}}: ₹{{d}}</div>{%endfor%}{%endblock%}
+{% extends 'base.html' %}{% block content %}<h1 class="h3">Owner reports</h1><a class="btn btn-success mb-3"
+    href="{{url_for('main.reports_export')}}">Export CSV</a>
+<table class="table">
+    <tr>
+        <th>Machine</th>
+        <th>Income</th>
+        <th>Running cost</th>
+        <th>Net</th>
+        <th>Jobs</th>
+    </tr>{%for m,i,c,j in rows%}<tr>
+        <td>{{m.name}}</td>
+        <td>₹{{i}}</td>
+        <td>₹{{c}}</td>
+        <td>₹{{i-c}}</td>
+        <td>{{j}}</td>
+    </tr>{%endfor%}
+</table>
+<h2 class="h5">Pending khata by village</h2>{%for v,d in dues.items()%}<div>{{v}}: ₹{{d}}</div>{%endfor%}{%endblock%}
