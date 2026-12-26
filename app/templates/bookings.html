@@ -1,61 +1,133 @@
-{% extends 'base.html' %}{% block title %}Bookings · Dharti{% endblock %}{% block content %}<div
-    class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Transparent fair queue</h1><a class="btn btn-success"
-        href="{{ url_for('main.new_booking') }}">New booking</a>
+{% extends 'base.html' %}
+{% block title %}Bookings · Dharti{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1" style="color: var(--agri-forest);">Transparent fair queue</h1>
+    <p class="text-muted small mb-0">
+      <i class="bi bi-eye me-1"></i>Queue order is visible to every farmer.
+    </p>
+  </div>
+  <a class="btn btn-success d-inline-flex align-items-center justify-content-center gap-2 px-3 flex-shrink-0"
+    href="{{ url_for('main.new_booking') }}">
+    <i class="bi bi-plus-lg"></i>
+    <span>New booking</span>
+  </a>
 </div>
-<p class="text-muted">Queue order is visible to every farmer.</p>
-<div class="table-responsive">
-    <table class="table table-hover align-middle">
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive border-0">
+      <table class="table table-hover align-middle mb-0">
         <thead>
-            <tr>
-                <th>Queue / ID</th>
-                <th>Farmer & village</th>
-                <th>Field acres</th>
-                <th>Service / source</th>
-                <th>Requested</th>
-                <th>Assigned</th>
-                <th>Status</th>{% if session.role == 'admin' %}<th>Controls</th>{% endif %}
-            </tr>
+          <tr>
+            <th>Queue / ID</th>
+            <th>Farmer &amp; village</th>
+            <th>Field acres</th>
+            <th>Service / source</th>
+            <th>Requested</th>
+            <th>Assigned</th>
+            <th>Status</th>
+            {% if session.role == 'admin' %}
+            <th class="text-nowrap">Controls</th>
+            {% endif %}
+          </tr>
         </thead>
-        <tbody>{% for booking in queue %}<tr
-                class="{% if booking.farmer_id == session.user_id %}table-success{% endif %}">
-                <td>#{{ booking.queue_position }} / {{ booking.id }}</td>
-                <td>{{ booking.farmer.name }}<br><small>{{ booking.field.village }}</small></td>
-                <td>{{ booking.field.area_acres }}</td>
-                <td>{{ booking.service_type.replace('_', ' ')|title }}<br><small>{{ booking.source }}</small></td>
-                <td>{{ booking.requested_date }}</td>
-                <td>{{ booking.machine.name }}{% if booking.assigned_operator %}<br><small>{{
-                        booking.assigned_operator.name }}</small>{% endif %}</td>
-                <td><span class="badge text-bg-secondary">{{ booking.status }}</span></td>{% if session.role == 'admin'
-                %}<td><button class="btn btn-sm btn-outline-success" data-bs-toggle="collapse"
-                        data-bs-target="#assign{{ booking.id }}">Assign</button><button
-                        class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse"
-                        data-bs-target="#reschedule{{ booking.id }}">Reschedule</button>
-                    <div id="assign{{ booking.id }}" class="collapse mt-2">
-                        <form method="post" action="{{ url_for('main.assign_booking', booking_id=booking.id) }}"><select
-                                name="machine_id" class="form-select form-select-sm mb-1">{% for machine in machines %}
-                                <option value="{{ machine.id }}">{{ machine.name }}</option>{% endfor %}
-                            </select><select name="operator_id" class="form-select form-select-sm mb-1">{% for operator
-                                in operators
-                                %}<option value="{{ operator.id }}">{{ operator.name }}</option>{% endfor
-                                %}</select><input name="scheduled_start" type="datetime-local"
-                                class="form-control form-control-sm mb-1" required><input name="scheduled_end"
-                                type="datetime-local" class="form-control form-control-sm mb-1" required><button
-                                class="btn btn-sm btn-success">Save</button></form>
-                    </div>
-                    <div id="reschedule{{ booking.id }}" class="collapse mt-2">
-                        <form method="post" action="{{ url_for('main.reschedule_booking', booking_id=booking.id) }}">
-                            <input name="requested_date" type="date" class="form-control form-control-sm mb-1"
-                                value="{{ booking.requested_date }}" required><input name="scheduled_start"
-                                type="datetime-local" class="form-control form-control-sm mb-1"><input
-                                name="scheduled_end" type="datetime-local"
-                                class="form-control form-control-sm mb-1"><button
-                                class="btn btn-sm btn-secondary">Reschedule</button>
-                        </form>
-                    </div>
-                </td>{% endif %}
-            </tr>{% else %}<tr>
-                <td colspan="8" class="text-muted">No bookings in the queue yet.</td>
-            </tr>{% endfor %}</tbody>
-    </table>
-</div>{% endblock %}
+        <tbody>
+          {% for booking in queue %}
+          <tr class="{% if booking.farmer_id == session.user_id %}table-success{% endif %}">
+            <td class="text-nowrap">
+              <span class="badge rounded-pill bg-success-subtle text-success-emphasis border border-success-subtle fw-semibold">
+                #{{ booking.queue_position }}
+              </span>
+              <span class="text-muted small ms-1">/ {{ booking.id }}</span>
+            </td>
+            <td>
+              <div class="fw-semibold text-dark">{{ booking.farmer.name }}</div>
+              <small class="text-muted">
+                <i class="bi bi-geo-alt me-1"></i>{{ booking.field.village }}
+              </small>
+            </td>
+            <td class="text-nowrap">
+              <span class="fw-medium">{{ booking.field.area_acres }}</span>
+            </td>
+            <td>
+              <div class="fw-medium">{{ booking.service_type.replace('_', ' ')|title }}</div>
+              <small class="text-muted">{{ booking.source }}</small>
+            </td>
+            <td class="text-nowrap">
+              <span class="small">{{ booking.requested_date }}</span>
+            </td>
+            <td>
+              <div class="fw-medium">{{ booking.machine.name }}</div>
+              {% if booking.assigned_operator %}
+              <small class="text-muted">
+                <i class="bi bi-person me-1"></i>{{ booking.assigned_operator.name }}
+              </small>
+              {% endif %}
+            </td>
+            <td class="text-nowrap">
+              <span class="badge rounded-pill text-bg-secondary px-2 py-1">{{ booking.status }}</span>
+            </td>
+
+            {% if session.role == 'admin' %}
+            <td style="min-width: 220px;">
+              <div class="d-flex flex-wrap gap-1">
+                <button class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-1"
+                  type="button" data-bs-toggle="collapse" data-bs-target="#assign{{ booking.id }}">
+                  <i class="bi bi-person-check"></i>
+                  <span>Assign</span>
+                </button>
+                <button class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+                  type="button" data-bs-toggle="collapse" data-bs-target="#reschedule{{ booking.id }}">
+                  <i class="bi bi-calendar-event"></i>
+                  <span>Reschedule</span>
+                </button>
+              </div>
+
+              <div id="assign{{ booking.id }}" class="collapse mt-2">
+                <form method="post" action="{{ url_for('main.assign_booking', booking_id=booking.id) }}"
+                  class="p-2 rounded-3 bg-light border">
+                  <select name="machine_id" class="form-select form-select-sm mb-2">
+                    {% for machine in machines %}
+                    <option value="{{ machine.id }}">{{ machine.name }}</option>
+                    {% endfor %}
+                  </select>
+                  <select name="operator_id" class="form-select form-select-sm mb-2">
+                    {% for operator in operators %}
+                    <option value="{{ operator.id }}">{{ operator.name }}</option>
+                    {% endfor %}
+                  </select>
+                  <input name="scheduled_start" type="datetime-local" class="form-control form-control-sm mb-2" required>
+                  <input name="scheduled_end" type="datetime-local" class="form-control form-control-sm mb-2" required>
+                  <button class="btn btn-sm btn-success w-100">Save</button>
+                </form>
+              </div>
+
+              <div id="reschedule{{ booking.id }}" class="collapse mt-2">
+                <form method="post" action="{{ url_for('main.reschedule_booking', booking_id=booking.id) }}"
+                  class="p-2 rounded-3 bg-light border">
+                  <input name="requested_date" type="date" class="form-control form-control-sm mb-2"
+                    value="{{ booking.requested_date }}" required>
+                  <input name="scheduled_start" type="datetime-local" class="form-control form-control-sm mb-2">
+                  <input name="scheduled_end" type="datetime-local" class="form-control form-control-sm mb-2">
+                  <button class="btn btn-sm btn-secondary w-100">Reschedule</button>
+                </form>
+              </div>
+            </td>
+            {% endif %}
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="8" class="text-center text-muted py-5">
+              <i class="bi bi-calendar-x fs-3 d-block mb-2 opacity-50"></i>
+              No bookings in the queue yet.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

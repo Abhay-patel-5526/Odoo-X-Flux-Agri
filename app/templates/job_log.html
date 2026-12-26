@@ -8,12 +8,12 @@
                 step=".01" value="{{ log.end_hour_meter if log else '' }}" class="form-control"></div>
         <div class="col-12"><label class="form-label">Actual acres</label><input name="actual_acres" type="number"
                 step=".01" value="{{ log.actual_acres if log else '' }}" class="form-control"></div>
-        <div class="col-12"><label class="form-label">Finished field photo</label><input name="photo" type="file"
-                accept="image/*" class="form-control"></div>
+        <!-- <div class="col-12"><label class="form-label">Finished field photo</label><input name="photo" type="file"
+                accept="image/*" class="form-control"></div> -->
         <div class="col-6"><label class="form-label">Diesel liters (optional)</label><input name="diesel_liters"
                 type="number" step=".01" class="form-control"></div>
         <div class="col-6"><label class="form-label">Diesel cost (optional)</label><input name="diesel_cost"
                 type="number" step=".01" class="form-control"></div>
     </div><button class="btn btn-success mt-4">Save job progress</button>
 </form>{% if log %}<form method="post" action="{{ url_for('main.confirm_job', booking_id=booking.id) }}" class="mt-3">
-    <button class="btn btn-primary">Record farmer confirmation & generate bill</button></form>{% endif %}{% endblock %}
+    <button class="btn btn-primary">Complete</button></form>{% endif %}{% endblock %}

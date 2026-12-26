@@ -1,31 +1,132 @@
-{% extends 'base.html' %}{% block title %}New Booking · Dharti{% endblock %}{% block content %}<h1 class="h3 mb-4">
-    Create booking</h1>
-<form method="post" class="card card-body">
-    <div class="row g-3">{% if session.role == 'admin' %}<div class="col-md-6"><label
-                class="form-label">Farmer</label><select name="farmer_id" class="form-select" required>{% for farmer in
-                farmers %}<option value="{{ farmer.id }}">{{ farmer.name }} · {{ farmer.phone }}</option>{% endfor
-                %}</select></div>{% else %}<div class="col-md-6"><label class="form-label">Farmer</label><input
-                class="form-control" value="{{ farmers[0].name }}" disabled></div>{% endif %}<div class="col-md-6">
-            <label class="form-label">Saved field</label><select name="field_id" class="form-select">
-                <option value="">Quick-create a field below</option>{% for field in fields %}<option
-                    value="{{ field.id }}">{{ field.name }} · {{ field.area_acres }} acres</option>{% endfor %}
-            </select></div>
-        <div class="col-md-3"><input class="form-control" name="quick_field_name" placeholder="Quick field name"></div>
-        <div class="col-md-3"><input class="form-control" name="quick_village" placeholder="Quick village"></div>
-        <div class="col-md-3"><input class="form-control" name="quick_area_acres" type="number" step=".01"
-                placeholder="Quick acres"></div>
-        <div class="col-md-3"><input class="form-control" name="quick_crop" placeholder="Current crop"></div>
-        <div class="col-md-4"><label class="form-label">Service type</label><select name="service_type"
-                class="form-select">{% for value, label in services.items() %}<option value="{{ value }}">{{ label }}
-                </option>{% endfor %}</select></div>
-        <div class="col-md-4"><label class="form-label">Source</label><select name="source" class="form-select">{% for
-                source in ['call','missed_call','whatsapp_voice','web','group'] %}<option value="{{ source }}">{{
-                    source.replace('_', ' ')|title }}</option>{% endfor %}</select></div>
-        <div class="col-md-4"><label class="form-label">Requested date</label><input type="date" name="requested_date"
-                class="form-control" required></div>
-        <div class="col-md-6 form-check ms-2"><input name="is_group_booking" class="form-check-input" type="checkbox"
-                id="group"><label class="form-check-label" for="group">Group booking</label></div>
-        <div class="col-md-5"><input name="agreed_rate" type="number" step=".01" class="form-control"
-                placeholder="Optional agreed group rate"></div>
-    </div><button class="btn btn-success mt-4">Add to fair queue</button>
-</form>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}New Booking · Dharti{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1" style="color: var(--agri-forest);">Create booking</h1>
+    <p class="text-muted small mb-0">
+      <i class="bi bi-calendar2-plus me-1"></i>Add a service request to the transparent fair queue.
+    </p>
+  </div>
+</div>
+
+<form method="post" class="card border-0 shadow-sm">
+  <div class="card-body p-3 p-sm-4">
+    <!-- Section 1: Farmer & Field -->
+    <div class="mb-4">
+      <h2 class="h6 fw-semibold text-uppercase text-muted mb-3" style="letter-spacing: 0.04em;">
+        <i class="bi bi-person-lines-fill me-1 text-success"></i>Farmer &amp; Field
+      </h2>
+      <div class="row g-3">
+        {% if session.role == 'admin' %}
+        <div class="col-12 col-md-6">
+          <label class="form-label">Farmer</label>
+          <select name="farmer_id" class="form-select" required>
+            {% for farmer in farmers %}
+            <option value="{{ farmer.id }}">{{ farmer.name }} · {{ farmer.phone }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% else %}
+        <div class="col-12 col-md-6">
+          <label class="form-label">Farmer</label>
+          <input class="form-control bg-light" value="{{ farmers[0].name }}" disabled>
+        </div>
+        {% endif %}
+
+        <div class="col-12 col-md-6">
+          <label class="form-label">Saved field</label>
+          <select name="field_id" class="form-select">
+            <option value="">Quick-create a field below</option>
+            {% for field in fields %}
+            <option value="{{ field.id }}">{{ field.name }} · {{ field.area_acres }} acres</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-12">
+          <div class="p-3 rounded-3 border bg-light bg-opacity-75">
+            <div class="small fw-semibold text-muted mb-2">
+              <i class="bi bi-geo-alt me-1 text-success"></i>Or quick-create a field
+            </div>
+            <div class="row g-2">
+              <div class="col-12 col-sm-6 col-lg-3">
+                <input class="form-control form-control-sm" name="quick_field_name" placeholder="Quick field name">
+              </div>
+              <div class="col-12 col-sm-6 col-lg-3">
+                <input class="form-control form-control-sm" name="quick_village" placeholder="Quick village">
+              </div>
+              <div class="col-12 col-sm-6 col-lg-3">
+                <input class="form-control form-control-sm" name="quick_area_acres" type="number" step=".01"
+                  placeholder="Quick acres">
+              </div>
+              <div class="col-12 col-sm-6 col-lg-3">
+                <input class="form-control form-control-sm" name="quick_crop" placeholder="Current crop">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="my-4" style="border-color: var(--agri-border);">
+
+    <!-- Section 2: Service & Schedule -->
+    <div class="mb-4">
+      <h2 class="h6 fw-semibold text-uppercase text-muted mb-3" style="letter-spacing: 0.04em;">
+        <i class="bi bi-gear-wide-connected me-1 text-success"></i>Service &amp; Scheduling
+      </h2>
+      <div class="row g-3">
+        <div class="col-12 col-md-4">
+          <label class="form-label">Service type</label>
+          <select name="service_type" class="form-select">
+            {% for value, label in services.items() %}
+            <option value="{{ value }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-12 col-md-4">
+          <label class="form-label">Source</label>
+          <select name="source" class="form-select">
+            {% for source in ['call','missed_call','whatsapp_voice','web','group'] %}
+            <option value="{{ source }}">{{ source.replace('_', ' ')|title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-12 col-md-4">
+          <label class="form-label">Requested date</label>
+          <input type="date" name="requested_date" class="form-control" required>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Group Booking -->
+    <div class="p-3 rounded-3 border mb-4" style="background: #f6faf6; border-color: var(--agri-border) !important;">
+      <div class="row g-3 align-items-center">
+        <div class="col-12 col-md-6">
+          <div class="form-check mb-0">
+            <input name="is_group_booking" class="form-check-input" type="checkbox" id="group">
+            <label class="form-check-label fw-medium" for="group">
+              Group booking
+            </label>
+            <div class="form-text mt-0">Enable when combining adjacent fields for a shared rate.</div>
+          </div>
+        </div>
+        <div class="col-12 col-md-6">
+          <input name="agreed_rate" type="number" step=".01" class="form-control"
+            placeholder="Optional agreed group rate">
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end">
+      <button class="btn btn-success px-4 py-2 d-inline-flex align-items-center justify-content-center gap-2 w-100 w-sm-auto">
+        <i class="bi bi-plus-circle"></i>
+        <span>Add to fair queue</span>
+      </button>
+    </div>
+  </div>
+</form>
+{% endblock %}

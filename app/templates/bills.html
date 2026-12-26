@@ -1,31 +1,90 @@
-{% extends 'base.html' %}{% block content %}<h1 class="h3">Bills & khata</h1>
-<div class="table-responsive">
-    <table class="table">
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1" style="color: var(--agri-forest);">Bills &amp; khata</h1>
+    <p class="text-muted small mb-0">
+      <i class="bi bi-receipt me-1"></i>Track job invoices, zero-GST totals, and farmer payments.
+    </p>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive border-0">
+      <table class="table table-hover align-middle mb-0">
         <thead>
-            <tr>
-                <th>Bill</th>
-                <th>Job details</th>
-                <th>Amount / GST</th>
-                <th>Paid / balance</th>
-                <th>Status</th>{% if session.role == 'admin' %}<th>Payment</th>{% endif %}
-            </tr>
+          <tr>
+            <th>Bill</th>
+            <th>Job details</th>
+            <th>Amount / GST</th>
+            <th>Paid / balance</th>
+            <th>Status</th>
+            {% if session.role == 'admin' %}
+            <th class="text-nowrap">Payment</th>
+            {% endif %}
+          </tr>
         </thead>
-        <tbody>{% for bill in bills %}{% set log = bill.booking.job_logs[-1] if bill.booking.job_logs else none %}<tr>
-                <td>{{ bill.bill_number }}</td>
-                <td>{{ bill.booking.machine.name }}<br><small>{{ log.actual_acres if log else 0 }} acres · {{
-                        log.billable_hours if log else 0 }} hours</small></td>
-                <td>₹{{ bill.amount }}<br><small>GST 0% · ₹{{ bill.gst_amount }}</small></td>
-                <td>₹{{ bill.paid_amount }} / ₹{{ bill.balance_due }}</td>
-                <td>{{ bill.status }}</td>{% if session.role == 'admin' %}<td>
-                    <form method="post" action="{{ url_for('main.pay_bill', bill_id=bill.id) }}" class="d-flex gap-1">
-                        <input name="amount" type="number" step=".01" class="form-control form-control-sm"
-                            placeholder="Amount"><select name="mode" class="form-select form-select-sm">
-                            <option value="cash">Cash</option>
-                            <option value="upi">UPI</option>
-                        </select><button class="btn btn-sm btn-success">Pay</button></form>
-                </td>{% endif %}
-            </tr>{% else %}<tr>
-                <td colspan="6" class="text-muted">No bills yet.</td>
-            </tr>{% endfor %}</tbody>
-    </table>
-</div>{% endblock %}
+        <tbody>
+          {% for bill in bills %}
+          {% set log = bill.booking.job_logs[-1] if bill.booking.job_logs else none %}
+          <tr>
+            <td class="text-nowrap">
+              <span class="fw-semibold text-dark">{{ bill.bill_number }}</span>
+            </td>
+            <td>
+              <div class="fw-medium text-dark">
+                <i class="bi bi-truck me-1 text-success"></i>{{ bill.booking.machine.name }}
+              </div>
+              <small class="text-muted">
+                {{ log.actual_acres if log else 0 }} acres · {{ log.billable_hours if log else 0 }} hours
+              </small>
+            </td>
+            <td class="text-nowrap">
+              <div class="fw-semibold text-dark">₹{{ bill.amount }}</div>
+              <small class="text-muted">GST 0% · ₹{{ bill.gst_amount }}</small>
+            </td>
+            <td class="text-nowrap">
+              <span class="text-success fw-medium">₹{{ bill.paid_amount }}</span>
+              <span class="text-muted mx-1">/</span>
+              <span class="{% if bill.balance_due > 0 %}text-danger fw-semibold{% else %}text-muted{% endif %}">
+                ₹{{ bill.balance_due }}
+              </span>
+            </td>
+            <td class="text-nowrap">
+              <span class="badge rounded-pill px-2 py-1 {% if bill.status|lower == 'paid' %}text-bg-success{% elif bill.status|lower in ['partial', 'partially_paid'] %}text-bg-warning text-dark{% else %}text-bg-secondary{% endif %}">
+                {{ bill.status }}
+              </span>
+            </td>
+            {% if session.role == 'admin' %}
+            <td style="min-width: 260px;">
+              <form method="post" action="{{ url_for('main.pay_bill', bill_id=bill.id) }}"
+                class="d-flex flex-wrap flex-sm-nowrap align-items-center gap-1">
+                <input name="amount" type="number" step=".01" class="form-control form-control-sm"
+                  placeholder="Amount" style="min-width: 90px;">
+                <select name="mode" class="form-select form-select-sm" style="min-width: 85px;">
+                  <option value="cash">Cash</option>
+                  <option value="upi">UPI</option>
+                </select>
+                <button class="btn btn-sm btn-success px-3 d-inline-flex align-items-center gap-1 flex-shrink-0">
+                  <i class="bi bi-check2"></i>
+                  <span>Pay</span>
+                </button>
+              </form>
+            </td>
+            {% endif %}
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6" class="text-center text-muted py-5">
+              <i class="bi bi-receipt-cutoff fs-3 d-block mb-2 opacity-50"></i>
+              No bills yet.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

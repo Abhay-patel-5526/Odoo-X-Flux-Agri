@@ -1,56 +1,245 @@
-{% extends 'base.html' %}{% block title %}Dashboard · Dharti{% endblock %}{% block content %}<h1 class="h3 mb-4">{{
-    role|title }} dashboard</h1>
-{% if role == 'admin' %}<div class="row g-3">
-    <div class="col-md-4">
-        <div class="card metric-card">
-            <div class="card-body"><small>Collected revenue</small>
-                <h2>₹{{ '%.2f'|format(total_revenue) }}</h2>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card metric-card">
-            <div class="card-body"><small>Pending khata dues</small>
-                <h2>₹{{ '%.2f'|format(pending_dues) }}</h2>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card metric-card">
-            <div class="card-body"><small>Active bookings</small>
-                <h2>{{ active_bookings }}</h2>
-            </div>
-        </div>
-    </div>
+{% extends 'base.html' %}
+{% block title %}Dashboard · Dharti{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1" style="color: var(--agri-forest);">{{ role|title }} dashboard</h1>
+    <p class="text-muted small mb-0">
+      <i class="bi bi-speedometer2 me-1"></i>Overview of your Dharti Agri Rentals activity.
+    </p>
+  </div>
 </div>
-<h2 class="h5 mt-4">Service / breakdown machines</h2>{% for machine in service_machines %}<div
-    class="card card-body mb-2">{{ machine.name }} — {{ machine.status }}</div>{% else %}<p class="text-muted">No
-    machines currently need attention.</p>{% endfor %}
-{% elif role == 'operator' %}<h2 class="h5">Today’s assigned jobs</h2>{% for job in jobs %}<div
-    class="card card-body mb-2">{{ job.machine.name }} · {{ job.booking.farmer.name }} · {{ job.booking.status }}</div>
-{% else %}<p class="text-muted">No jobs assigned for today.</p>{% endfor %}
-{% elif role == 'farmer' %}<div class="row g-3">
-    <div class="col-md-4">
-        <div class="card metric-card">
-            <div class="card-body"><small>Pending bills</small>
-                <h2>₹{{ '%.2f'|format(pending_bill_total) }}</h2>
-            </div>
+
+{% if role == 'admin' %}
+<div class="row g-3 mb-4">
+  <div class="col-12 col-md-4">
+    <div class="card metric-card h-100">
+      <div class="card-body d-flex align-items-center justify-content-between gap-3">
+        <div>
+          <div class="text-muted small text-uppercase fw-semibold mb-1" style="letter-spacing: 0.04em;">
+            Collected revenue
+          </div>
+          <h2 class="h3 fw-bold mb-0" style="color: var(--agri-forest);">₹{{ '%.2f'|format(total_revenue) }}</h2>
         </div>
-    </div>
-    <div class="col-md-8">
-        <div class="card card-body">
-            <h2 class="h5">Saved fields</h2>{% for field in fields %}<div>{{ field.name }} · {{ field.area_acres }}
-                acres · {{ field.village }}</div>{% else %}<span class="text-muted">No fields saved yet.</span>{% endfor
-            %}
+        <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+          style="width: 46px; height: 46px; background: var(--agri-mint); color: var(--agri-forest);">
+          <i class="bi bi-currency-rupee fs-4"></i>
         </div>
+      </div>
     </div>
+  </div>
+
+  <div class="col-12 col-md-4">
+    <div class="card metric-card h-100" style="border-left-color: #d97706;">
+      <div class="card-body d-flex align-items-center justify-content-between gap-3">
+        <div>
+          <div class="text-muted small text-uppercase fw-semibold mb-1" style="letter-spacing: 0.04em;">
+            Pending khata dues
+          </div>
+          <h2 class="h3 fw-bold mb-0 text-dark">₹{{ '%.2f'|format(pending_dues) }}</h2>
+        </div>
+        <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+          style="width: 46px; height: 46px; background: #fef3c7; color: #b45309;">
+          <i class="bi bi-journal-text fs-4"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-4">
+    <div class="card metric-card h-100" style="border-left-color: #0d6efd;">
+      <div class="card-body d-flex align-items-center justify-content-between gap-3">
+        <div>
+          <div class="text-muted small text-uppercase fw-semibold mb-1" style="letter-spacing: 0.04em;">
+            Active bookings
+          </div>
+          <h2 class="h3 fw-bold mb-0 text-dark">{{ active_bookings }}</h2>
+        </div>
+        <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+          style="width: 46px; height: 46px; background: #e0f2fe; color: #0369a1;">
+          <i class="bi bi-calendar2-check fs-4"></i>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
-<h2 class="h5 mt-4">Booking queue</h2>{% for booking in bookings %}<div class="card card-body mb-2">#{{ loop.index }} ·
-    {{ booking.machine.name }} · {{ booking.scheduled_date }} · {{ booking.status }}</div>{% else %}<p
-    class="text-muted">You have no bookings yet.</p>{% endfor %}
-{% else %}<h2 class="h5">Open breakdowns</h2>{% for log in breakdowns %}<div class="card card-body mb-2">{{
-    log.machine.name }} · {{ log.description }}</div>{% else %}<p class="text-muted">No open breakdowns.</p>{% endfor %}
-<h2 class="h5 mt-4">Low-stock parts</h2>{% for part in low_stock %}<div class="card card-body mb-2">{{ part.name }} — {{
-    part.quantity_in_stock }} left (reorder at {{ part.reorder_level }})</div>{% else %}<p class="text-muted">No
-    low-stock alerts.</p>{% endfor %}{% endif %}
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header d-flex align-items-center gap-2">
+    <i class="bi bi-wrench-adjustable text-warning"></i>
+    <span>Service / breakdown machines</span>
+  </div>
+  <div class="card-body">
+    {% for machine in service_machines %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 rounded-3 border bg-light bg-opacity-50 {% if not loop.last %}mb-2{% endif %}">
+      <div class="fw-semibold text-dark">
+        <i class="bi bi-truck me-2 text-success"></i>{{ machine.name }}
+      </div>
+      <span class="badge rounded-pill text-bg-warning text-dark px-3 py-1">{{ machine.status }}</span>
+    </div>
+    {% else %}
+    <div class="text-center text-muted py-4">
+      <i class="bi bi-check-circle fs-3 d-block mb-2 text-success opacity-75"></i>
+      No machines currently need attention.
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% elif role == 'operator' %}
+<div class="card border-0 shadow-sm">
+  <div class="card-header d-flex align-items-center gap-2">
+    <i class="bi bi-clipboard2-check text-success"></i>
+    <span>Today’s assigned jobs</span>
+  </div>
+  <div class="card-body">
+    {% for job in jobs %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 rounded-3 border bg-light bg-opacity-50 {% if not loop.last %}mb-2{% endif %}">
+      <div>
+        <div class="fw-semibold text-dark">{{ job.machine.name }}</div>
+        <small class="text-muted">
+          <i class="bi bi-person me-1"></i>{{ job.booking.farmer.name }}
+        </small>
+      </div>
+      <span class="badge rounded-pill text-bg-secondary px-3 py-1">{{ job.booking.status }}</span>
+    </div>
+    {% else %}
+    <div class="text-center text-muted py-4">
+      <i class="bi bi-calendar-x fs-3 d-block mb-2 opacity-50"></i>
+      No jobs assigned for today.
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% elif role == 'farmer' %}
+<div class="row g-3 mb-4">
+  <div class="col-12 col-lg-4">
+    <div class="card metric-card h-100" style="border-left-color: #d97706;">
+      <div class="card-body d-flex align-items-center justify-content-between gap-3">
+        <div>
+          <div class="text-muted small text-uppercase fw-semibold mb-1" style="letter-spacing: 0.04em;">
+            Pending bills
+          </div>
+          <h2 class="h3 fw-bold mb-0 text-dark">₹{{ '%.2f'|format(pending_bill_total) }}</h2>
+        </div>
+        <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+          style="width: 46px; height: 46px; background: #fef3c7; color: #b45309;">
+          <i class="bi bi-receipt fs-4"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-8">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header d-flex align-items-center gap-2">
+        <i class="bi bi-map text-success"></i>
+        <span>Saved fields</span>
+      </div>
+      <div class="card-body">
+        {% for field in fields %}
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-2 px-3 rounded-3 border bg-light bg-opacity-50 {% if not loop.last %}mb-2{% endif %}">
+          <div class="fw-semibold text-dark">
+            <i class="bi bi-geo-alt me-1 text-success"></i>{{ field.name }}
+          </div>
+          <div class="small text-muted">
+            <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle me-1">
+              {{ field.area_acres }} acres
+            </span>
+            <span>{{ field.village }}</span>
+          </div>
+        </div>
+        {% else %}
+        <span class="text-muted small">No fields saved yet.</span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header d-flex align-items-center gap-2">
+    <i class="bi bi-calendar2-week text-success"></i>
+    <span>Booking queue</span>
+  </div>
+  <div class="card-body">
+    {% for booking in bookings %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 rounded-3 border bg-light bg-opacity-50 {% if not loop.last %}mb-2{% endif %}">
+      <div class="d-flex align-items-center gap-3">
+        <span class="badge rounded-pill bg-success-subtle text-success-emphasis border border-success-subtle fw-semibold">
+          #{{ loop.index }}
+        </span>
+        <div>
+          <div class="fw-semibold text-dark">{{ booking.machine.name }}</div>
+          <small class="text-muted">
+            <i class="bi bi-calendar3 me-1"></i>{{ booking.scheduled_date }}
+          </small>
+        </div>
+      </div>
+      <span class="badge rounded-pill text-bg-secondary px-3 py-1">{{ booking.status }}</span>
+    </div>
+    {% else %}
+    <div class="text-center text-muted py-4">
+      <i class="bi bi-calendar-plus fs-3 d-block mb-2 opacity-50"></i>
+      You have no bookings yet.
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% else %}
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header d-flex align-items-center gap-2">
+        <i class="bi bi-exclamation-triangle text-danger"></i>
+        <span>Open breakdowns</span>
+      </div>
+      <div class="card-body">
+        {% for log in breakdowns %}
+        <div class="p-3 rounded-3 border bg-light bg-opacity-50 {% if not loop.last %}mb-2{% endif %}">
+          <div class="fw-semibold text-dark mb-1">
+            <i class="bi bi-truck me-1 text-danger"></i>{{ log.machine.name }}
+          </div>
+          <div class="small text-muted">{{ log.description }}</div>
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-4">
+          <i class="bi bi-check-circle fs-3 d-block mb-2 text-success opacity-75"></i>
+          No open breakdowns.
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header d-flex align-items-center gap-2">
+        <i class="bi bi-box-seam text-warning"></i>
+        <span>Low-stock parts</span>
+      </div>
+      <div class="card-body">
+        {% for part in low_stock %}
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 rounded-3 border bg-light bg-opacity-50 {% if not loop.last %}mb-2{% endif %}">
+          <div class="fw-semibold text-dark">{{ part.name }}</div>
+          <div class="small">
+            <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+              {{ part.quantity_in_stock }} left
+            </span>
+            <span class="text-muted ms-1">(reorder at {{ part.reorder_level }})</span>
+          </div>
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-4">
+          <i class="bi bi-check-circle fs-3 d-block mb-2 text-success opacity-75"></i>
+          No low-stock alerts.
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
 {% endblock %}
