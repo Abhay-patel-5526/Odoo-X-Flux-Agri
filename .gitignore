@@ -1,0 +1,7 @@
+.venv/
+.env
+instance/
+*.db
+__pycache__/
+*.py[cod]
+app/static/uploads/

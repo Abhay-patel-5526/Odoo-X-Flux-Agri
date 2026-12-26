@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<h1 class="h3">Operator payroll</h1>{%for u,h in data%}<div class="card card-body mb-2">{{u.name}} · {{h}} hours × ₹{{u.hourly_wage}} = ₹{{h*u.hourly_wage}}<form method="post" action="{{url_for('main.payroll_pay',user_id=u.id)}}"><button class="btn btn-sm btn-success">Record payout</button></form></div>{%endfor%}{%endblock%}
